@@ -16,6 +16,8 @@ param(
     [switch]$SkipZebar,
     [string]$CodexPath = (Join-Path $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }) 'dotfiles.config.toml'),
     [switch]$SkipCodex,
+    [string]$OpenCodeDirectory = (Join-Path $(if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }) 'opencode'),
+    [switch]$SkipOpenCode,
     [Parameter(ValueFromRemainingArguments)][string[]]$ExtraArguments
 )
 $ErrorActionPreference = 'Stop'
@@ -25,6 +27,9 @@ foreach ($argument in $ExtraArguments) {
 }
 if (-not $SkipCodex) {
     & "$PSScriptRoot/scripts/codex.ps1" -Action install -ConfigPath $CodexPath -DryRun:$DryRun -Force:$Force
+}
+if (-not $SkipOpenCode) {
+    & "$PSScriptRoot/scripts/opencode.ps1" -Action install -ConfigDirectory $OpenCodeDirectory -DryRun:$DryRun -Force:$Force
 }
 & "$PSScriptRoot/scripts/links.ps1" -Action install -ProfilePath $ProfilePath -DryRun:$DryRun -Force:$Force
 if (-not $SkipNvim) {

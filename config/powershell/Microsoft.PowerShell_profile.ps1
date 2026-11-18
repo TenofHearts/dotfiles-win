@@ -31,6 +31,18 @@ function cx {
     & $codexCommand.Source --profile dotfiles @args
 }
 
+function oc {
+    $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
+    $overlay = Get-Content -LiteralPath (Join-Path $configHome 'opencode/dotfiles.config.json') -Raw -ErrorAction Stop
+    $previousOverlay = $env:OPENCODE_CONFIG_CONTENT
+    try {
+        $env:OPENCODE_CONFIG_CONTENT = $overlay
+        opencode --standalone @args
+    } finally {
+        $env:OPENCODE_CONFIG_CONTENT = $previousOverlay
+    }
+}
+
 function ga {
     git add @args
 }

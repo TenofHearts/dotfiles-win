@@ -13,17 +13,22 @@ try {
         CodexPath = "$entry/codex.toml"; GitPath = "$entry/gitconfig"
         TerminalPath = "$entry/terminal.json"; GlazeWMPath = "$entry/glazewm.yaml"
         ZebarPath = "$entry/zebar.json"
+        OpenCodeDirectory = "$entry/opencode"
     }
-    foreach ($key in $targets.Keys | Where-Object { $_ -ne 'NvimPath' }) {
+    foreach ($key in $targets.Keys | Where-Object { $_ -notin 'NvimPath', 'OpenCodeDirectory' }) {
         Set-Content -LiteralPath $targets[$key] $(if ($key -eq 'TerminalPath') { '{}' } else { '# existing configuration' })
     }
-    $beforeEntry = @(Get-ChildItem $entry -File | Get-FileHash | Select-Object -ExpandProperty Hash) -join '|'
+    New-Item -ItemType Directory -Path $targets.OpenCodeDirectory | Out-Null
+    foreach ($file in 'dotfiles.config.json', 'personal-instructions.md', 'cli.json') {
+        Set-Content -LiteralPath (Join-Path $targets.OpenCodeDirectory $file) '# existing configuration'
+    }
+    $beforeEntry = @(Get-ChildItem $entry -File -Recurse | Get-FileHash | Select-Object -ExpandProperty Hash) -join '|'
     $skipped = & "$root/install.ps1" @targets
-    Assert (@($skipped | Where-Object { $_ -like 'SKIP existing target:*' }).Count -eq 7) 'Main installer did not skip every existing target.'
+    Assert (@($skipped | Where-Object { $_ -like 'SKIP existing target:*' }).Count -eq 10) 'Main installer did not skip every existing target.'
     $preview = & "$root/install.ps1" @targets --force -DryRun
     Assert (@($preview | Where-Object { $_ -like 'SKIP*' }).Count -eq 0) 'Main installer did not forward --force.'
-    Assert (((@(Get-ChildItem $entry -File | Get-FileHash | Select-Object -ExpandProperty Hash) -join '|')) -eq $beforeEntry) 'Main installer changed files during skip or forced dry run.'
-    Assert (@(Get-ChildItem $entry -Force).Count -eq 7) 'Main installer created artifacts during skip or dry run.'
+    Assert (((@(Get-ChildItem $entry -File -Recurse | Get-FileHash | Select-Object -ExpandProperty Hash) -join '|')) -eq $beforeEntry) 'Main installer changed files during skip or forced dry run.'
+    Assert (@(Get-ChildItem $entry -Force -Recurse).Count -eq 11) 'Main installer created artifacts during skip or dry run.'
     Remove-Item -LiteralPath $entry -Recurse -Force
     # Every installer must skip existing targets, even malformed or unrelated files.
     foreach ($name in @('links', 'nvim', 'codex', 'git', 'terminal', 'glazewm', 'zebar')) {
