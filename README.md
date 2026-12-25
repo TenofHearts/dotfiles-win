@@ -39,9 +39,14 @@ Reload PowerShell and restart Neovim, GlazeWM, and Zebar after loading their con
 
 ## Update
 
-Shared AI agent settings live in the `config/ai` [configuration submodule](https://github.com/TenofHearts/ai-config), with one directory per agent. It is also used by [dotfiles](https://github.com/TenofHearts/dotfiles). Currently, the Codex installer symlinks only `config/ai/codex/dotfiles.config.toml` into `$env:CODEX_HOME` (or `$HOME/.codex` when unset), preserving local `config.toml`, credentials, sessions, and plugins. The link requires Developer Mode or an elevated shell. Use `-CodexPath` in `install.ps1` or `-ConfigPath` in `scripts/codex.ps1` to choose another destination file; `-Action status` verifies the link. To repair a link from the previous layout, run `.\scripts\codex.ps1 -Action install -Force`.
+Install and use Codex with:
 
-Reload PowerShell to activate the `cx` function, which forwards arguments to Codex with `--profile dotfiles`. Matching shared preferences override local settings. Invoke `codex` directly to use local defaults. Restart Codex after updating the profile. Commit shared preference changes inside `config/ai` first, then update the parent repository's submodule reference.
+```powershell
+.\scripts\codex.ps1 -Action install -Force
+.\scripts\codex.ps1 -Action status
+. $PROFILE.CurrentUserCurrentHost
+cx
+```
 
 ### OpenCode
 

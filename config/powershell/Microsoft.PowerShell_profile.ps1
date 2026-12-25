@@ -25,10 +25,12 @@ if (Get-Command fnm -ErrorAction SilentlyContinue) {
     fnm env --use-on-cd | Out-String | Invoke-Expression
 }
 
-# Shared Codex profile; machine-specific config.toml stays local.
+# Shared Codex preferences; machine-specific config.toml stays local.
 function cx {
-    $codexCommand = Get-Command codex -CommandType Application -ErrorAction Stop | Select-Object -First 1
-    & $codexCommand.Source --profile dotfiles @args
+    $codexHome = [IO.Path]::GetFullPath($(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }))
+    $launcher = Join-Path $codexHome 'cx.py'
+    $pythonCommand = Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    & $pythonCommand.Source $launcher @args
 }
 
 function oc {
